@@ -28,6 +28,46 @@ uploaded_file = st.file_uploader(
     "Upload your sales CSV dataset",
     type=["csv"]
 )
+if uploaded_file is not None:
+
+    data = pd.read_csv(uploaded_file)
+
+    st.success("Dataset uploaded successfully!")
+
+    st.header("Dataset Overview")
+
+    col1, col2 = st.columns(2)
+
+    col1.metric("Total Records", len(data))
+    col2.metric("Total Columns", len(data.columns))
+
+    st.dataframe(data.head())
+
+    data["Order Date"] = pd.to_datetime(
+        data["Order Date"],
+        dayfirst=True,
+        errors="coerce"
+    )
+
+    data["Revenue"] = pd.to_numeric(
+        data["Revenue"],
+        errors="coerce"
+    )
+
+    data = data.dropna(subset=["Order Date", "Revenue"])
+
+    monthly_data = data.groupby(
+        data["Order Date"].dt.to_period("M")
+    )["Revenue"].sum().reset_index()
+
+    monthly_data.columns = ["month", "revenue"]
+    monthly_data = monthly_data.sort_values("month").reset_index(drop=True)
+
+    st.header("Monthly Revenue Analysis")
+
+    st.line_chart(
+        monthly_data.set_index("month")["revenue"]
+    )
 
 
     
