@@ -68,7 +68,48 @@ if uploaded_file is not None:
     st.line_chart(
         monthly_data.set_index("month")["revenue"]
     )
+st.header("🔮 Future Revenue Prediction")
 
+selected_date = st.date_input(
+    "Select future prediction date",
+    value=pd.Timestamp("2026-12-31").date()
+)
+
+if st.button("Predict Revenue"):
+
+    user_date = pd.Timestamp(selected_date)
+    last_date = monthly_data["month"].max().to_timestamp()
+
+    if user_date.to_period("M") <= last_date.to_period("M"):
+
+        st.warning("Please select a future month.")
+
+    else:
+
+        time_index = (
+            len(monthly_data)
+            + (user_date.year - last_date.year) * 12
+            + (user_date.month - last_date.month)
+            - 1
+        )
+
+        month_sin = np.sin(2 * np.pi * user_date.month / 12)
+        month_cos = np.cos(2 * np.pi * user_date.month / 12)
+
+        input_data = pd.DataFrame({
+            "time_index": [time_index],
+            "month_sin": [month_sin],
+            "month_cos": [month_cos]
+        })
+
+        prediction = model.predict(input_data)[0]
+
+        st.success("Revenue Prediction Completed!")
+
+        st.metric(
+            "Predicted Revenue",
+            f"₹ {prediction:,.2f}"
+        )
 
     
     
