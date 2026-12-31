@@ -20,7 +20,13 @@ st.write(
 )
 
 # Load trained Linear Regression model
-model = joblib.load("sales_forecasting_model.pkl")
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+model_path = os.path.join(BASE_DIR, "sales_forecasting_model.pkl")
+
+model = joblib.load(model_path)
 
 # Upload dataset
 uploaded_file = st.file_uploader(
