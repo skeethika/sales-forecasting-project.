@@ -110,6 +110,11 @@ if st.button("Predict Revenue"):
             "Predicted Revenue",
             f"₹ {prediction:,.2f}"
         )
+        st.info(
+    "This prediction is generated using a Linear Regression "
+    "machine learning model based on historical monthly revenue "
+    "and seasonal patterns. It is an estimate, not guaranteed revenue."
+)
 
     
     
